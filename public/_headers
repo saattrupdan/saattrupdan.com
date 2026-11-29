@@ -1,0 +1,6 @@
+/atom.xml
+  Cache-Control: public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400
+  Content-Type: application/atom+xml; charset=utf-8
+
+/talks/evolution-of-evaluation/*
+  Cache-Control: no-cache, no-transform

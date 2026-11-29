@@ -59,7 +59,7 @@ function generateFeeds(): Plugin {
   };
 }
 
-// Dev-only: mirror Vercel's /sniff/ -> /sniff redirect.
+// Mirror the production /sniff/ -> /sniff redirect in development.
 function sniffCanonicalDevServer(): Plugin {
   return {
     name: "redirect-sniff-trailing-slash",
@@ -77,7 +77,7 @@ function sniffCanonicalDevServer(): Plugin {
   };
 }
 
-// Dev-only: mirror Vercel's behaviour for /talks/<slug> in vercel.json.
+// Mirror production redirects and PDF aliases for standalone talks.
 //   /talks/<slug>      -> 308 redirect to /talks/<slug>/
 //   /talks/<slug>/     -> serve public/talks/<slug>/index.html
 //   /talks/<slug>.pdf  -> serve public/talks/<slug>/<slug>.pdf
@@ -126,14 +126,13 @@ export default defineConfig({
   ssgOptions: {
     script: "async",
     formatting: "minify",
-    dirStyle: "nested",
+    dirStyle: "flat",
     includedRoutes(paths: string[]) {
       const staticPaths = paths.filter((p) => !p.includes(":"));
       const postPaths = postNames.map((name) => `/posts/${name}`);
       return [...staticPaths, ...postPaths];
     },
-    // Vercel serves /404.html (at output root) with status 404 for unknown
-    // paths. Mirror the rendered /404 page to dist/404.html.
+    // Keep a rendered root 404 for static hosts to serve on unknown paths.
     onPageRendered(route: string, renderedHTML: string) {
       if (route === "/404") {
         writeFileSync(resolve(__dirname, "dist/404.html"), renderedHTML);
