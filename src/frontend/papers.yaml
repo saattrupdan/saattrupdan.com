@@ -1,5 +1,32 @@
 2026:
   - title: >
+      Beyond Translation: Testing When Culturally Adapted Bias and Toxicity
+      Benchmarks Remain Comparable
+    url: https://arxiv.org/abs/2612.06498
+    authors:
+      - Klaudia-Doris Thellmann
+      - Bernhard Stadler
+      - Dan Saattrup Smart
+      - Michael Färber
+    venue: ArXiv preprint
+    abstract: >
+      Bias and toxicity benchmarks are often adapted to new languages and cultures,
+      and researchers compare scores from the original and adapted benchmarks. Such
+      comparisons assume that both versions measure comparably, yet this assumption
+      is rarely tested. To examine this assumption, we introduce the Adaptation
+      Validity Protocol (AVP), a behavioral screening test based on differential item
+      functioning (DIF). We apply AVP to 32 original-adaptation comparisons of BBQ,
+      RTP-LX, and HolisticBias with 84 LLMs. Comparability cannot be taken for granted:
+      we detect DIF in 63.1% of tested BBQ units and 78.6% of tested HolisticBias units,
+      while almost half of the matched RTP-LX pairs (47.1%) show too little variation
+      in model responses to be tested. The overall detection patterns remain largely
+      stable across our robustness checks, and we detect DIF even in pairs that
+      passed our human audit. A careful adaptation therefore does not guarantee that
+      models respond to both versions in the same way. AVP makes this comparability
+      testable and shows which conclusions depend on pairs whose comparability is
+      in doubt, without requiring the causes of the differences to be known.
+
+  - title: >
       Multilingual GSM-Symbolic: What determines capability transfer across
       languages?
     url: https://doi.org/10.48550/arXiv.2610.03367
@@ -90,7 +117,7 @@
   - title: >
       Gold vs. Translation: Are We Measuring Language, Knowledge, or Locality in
       Translated Benchmarks?
-    url: https://openreview.net/forum?id=2SI74SsSSq
+    url: https://aclanthology.org/2026.emnlp-main.32/
     authors:
       - Klaudia-Doris Thellmann
       - Bernhard Stadler
@@ -146,7 +173,7 @@
 
   - title: >
       A multilingual hallucination benchmark
-    url: https://doi.org/10.48550/arXiv.2605.02504
+    url: https://aclanthology.org/2026.resourceful-4.17/
     authors:
       - Freja Thoresen
       - Dan Saattrup Smart
@@ -171,7 +198,7 @@
 
   - title: >
       MultiZebraLogic: A Multilingual Logical Reasoning Benchmark
-    url: https://doi.org/10.48550/arXiv.2511.03553
+    url: https://aclanthology.org/2026.resourceful-4.12/
     authors:
       - Sofie Helene Bruun
       - Dan Saattrup Smart
@@ -195,7 +222,7 @@
 
   - title: >
       MultiWikiQA: A Reading Comprehension Benchmark in 300+ Languages
-    url: https://doi.org/10.48550/arXiv.2509.04111
+    url: https://aclanthology.org/2026.lrec-1.499/
     authors:
       - Dan Saattrup Smart
     venue: LREC 2026
@@ -214,7 +241,7 @@
   - title: >
       Encoder vs Decoder - Comparative Analysis of Encoder and Decoder Language Models
       on Multilingual NLU Tasks
-    url: https://doi.org/10.48550/arXiv.2406.13469
+    url: https://aclanthology.org/2025.nodalida-1.60/
     authors:
       - Dan Saattrup Smart
       - Kenneth Enevoldsen
@@ -239,12 +266,12 @@
       valuable insights for model selection and evaluation in multilingual settings.
 
   - title: FoQA - A Faroese Question-Answering Dataset
-    url: https://doi.org/10.48550/arXiv.2502.07642
+    url: https://aclanthology.org/2025.resourceful-1.11/
     authors:
       - Annika Simonsen
       - Dan Saattrup Smart
       - Hafsteinn Einarsson
-    venue: NoDaLiDa 2025
+    venue: RESOURCEFUL 2025
     abstract: >
       We present FoQA, a Faroese extractive question-answering (QA) dataset with 2,000
       samples, created using a semi-automated approach combining Large Language Models
@@ -260,29 +287,29 @@
   - title: >
       Hotter and Colder - A New Approach to Annotating Sentiment, Emotions, and Bias in
       Icelandic Blog Comments
-    url: https://doi.org/10.48550/arXiv.2502.16987
+    url: https://aclanthology.org/2025.nodalida-1.18/
     authors:
       - Steinunn Rut Friðriksdóttir
       - Dan Saattrup Smart
       - Hafsteinn Einarsson
     venue: NoDaLiDa 2025
     abstract: >
-       This paper presents Hotter and Colder, a dataset designed to analyze various
-       types of online behavior in Icelandic blog comments. Building on previous work,
-       we used GPT-4o mini to annotate approximately 800,000 comments for 25 tasks,
-       including sentiment analysis, emotion detection, hate speech, and group
-       generalizations. Each comment was automatically labeled on a 5-point Likert
-       scale. In a second annotation stage, comments with high or low probabilities of
-       containing each examined behavior were subjected to manual revision. By
-       leveraging crowdworkers to refine these automatically labeled comments, we ensure
-       the quality and accuracy of our dataset resulting in 12,232 uniquely annotated
-       comments and 19,301 annotations. Hotter and Colder provides an essential resource
-       for advancing research in content moderation and automatically detectiong harmful
-       online behaviors in Icelandic.
+      This paper presents Hotter and Colder, a dataset designed to analyze various
+      types of online behavior in Icelandic blog comments. Building on previous work,
+      we used GPT-4o mini to annotate approximately 800,000 comments for 25 tasks,
+      including sentiment analysis, emotion detection, hate speech, and group
+      generalizations. Each comment was automatically labeled on a 5-point Likert
+      scale. In a second annotation stage, comments with high or low probabilities of
+      containing each examined behavior were subjected to manual revision. By
+      leveraging crowdworkers to refine these automatically labeled comments, we ensure
+      the quality and accuracy of our dataset resulting in 12,232 uniquely annotated
+      comments and 19,301 annotations. Hotter and Colder provides an essential resource
+      for advancing research in content moderation and automatically detectiong harmful
+      online behaviors in Icelandic.
 
 2024:
   - title: The Virtual Large Cardinal Hierarchy
-    url: https://doi.org/10.48550/arXiv.2109.06079
+    url: https://doi.org/10.4064/fm139-6-2024
     authors:
       - Stamatis Dimopoulos
       - Victoria Gitman
@@ -358,7 +385,7 @@
       and release the code used to reproduce our experiments.
 
   - title: ScandEval - A Benchmark for Scandinavian Natural Language Processing
-    url: https://doi.org/10.48550/arXiv.2304.00906
+    url: https://aclanthology.org/2023.nodalida-1.20/
     authors:
       - Dan Saattrup Smart
     venue: NoDaLiDa 2023
@@ -383,7 +410,7 @@
   - title: >
       Addressing contingency in algorithmic (mis)information classification - Toward a
       responsible machine learning agenda
-    url: https://doi.org/10.48550/arXiv.2210.09014
+    url: https://doi.org/10.1080/23299460.2023.2222514
     authors:
       - Andrés Domínguez Hernández
       - Richard Owen
@@ -412,7 +439,7 @@
   - title: >
       Monitoring Model Deterioration with Explainable Uncertainty Estimation via
       Non-parametric Bootstrap
-    url: https://doi.org/10.48550/arXiv.2201.11676
+    url: https://doi.org/10.1609/aaai.v37i12.26755
     authors:
       - Dan Saattrup Smart
       - Carlos Mougan
@@ -440,7 +467,7 @@
   - title: >
       MuMiN - A Large-Scale Multilingual Multimodal Fact-Checked Misinformation Social
       Network Dataset
-    url: https://doi.org/10.48550/arXiv.2202.11684
+    url: https://doi.org/10.1145/3477495.3531744
     authors:
       - Dan Saattrup Smart
       - Ryan McConville
