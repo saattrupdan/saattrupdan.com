@@ -1,6 +1,5 @@
 {
   "redirects": [
-    { "source": "/sniff/", "destination": "/sniff", "permanent": true },
     {
       "source": "/talks/:talk([^./]+)",
       "destination": "/talks/:talk/",

@@ -1,8 +1,3 @@
-- name: Sniff
-  description: Free, local PTR-MS analysis software for IONICON ioniTOF .h5 data.
-  url: /sniff
-  imageName: project-sniff.jpg
-
 - name: Auto-Survey
   description: Automated literature surveys.
   url: https://github.com/saattrupdan/auto-survey

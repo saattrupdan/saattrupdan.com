@@ -40,17 +40,6 @@ export const routes = [
     },
   },
   {
-    path: "/sniff",
-    name: "Sniff",
-    component: () => import("@/views/SniffView.vue"),
-    meta: {
-      title: "Sniff — PTR-MS analysis software",
-      description:
-        "Free, open-source local desktop software for PTR-MS and PTR-TOF analysis of IONICON ioniTOF .h5 files, with reviewed peaks and intervals exported to CSV.",
-      showMenus: true,
-    },
-  },
-  {
     path: "/talks",
     name: "Talks",
     component: () => import("@/views/TalksView.vue"),
