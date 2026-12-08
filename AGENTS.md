@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Notes for agents working in this repo. The repo is Dan Saattrup Smart's personal
-website, deployed to Vercel at https://www.saattrupdan.com.
+website, deployed to Cloudflare Pages at https://www.saattrupdan.com.
 
 ## Stack
 
@@ -15,9 +15,9 @@ website, deployed to Vercel at https://www.saattrupdan.com.
   bundled; add new ones there if you introduce a new code-fence language).
 - **Backend**: tiny Python (>=3.11) helpers under `src/backend/`, run via `uv`
   for local feed generation; nothing is served from Python.
-- **Deploy**: Vercel Git integration deploys pushes to `main` to production
-  (preview deployments for other branches). The site is a Vercel SPA; see
-  `vercel.json` for routing.
+- **Deploy**: Cloudflare Pages project `saattrupdan-com` deploys pushes to
+  `main` through Git integration. The site is prerendered by `vite-ssg`;
+  `public/_redirects` and `public/_headers` configure production hosting.
 - **Feeds**: The Vite build writes `dist/sitemap.xml` and `dist/atom.xml` from
   `src/build/feeds.ts`. `public/atom.xml` is a tracked local-dev copy.
 - **Analytics**: Piwik Pro snippet in `index.html`.
@@ -47,7 +47,8 @@ src/
 public/                    # static assets: atom.xml, cv.pdf, favicon.ico, diagrams/, notes/, talks/
 index.html                 # MathJax + Piwik + #app mount
 vite.config.ts             # Vue + Markdown + YAML + feed generation; "@" → src/frontend
-vercel.json                # SPA rewrite + atom.xml caching headers
+public/_redirects          # Cloudflare Pages redirects and PDF aliases
+public/_headers            # Cloudflare Pages caching and content-type headers
 makefile                   # convenience targets (install, run, generate_rss)
 pyproject.toml / uv.lock   # Python deps (uv-managed)
 ```
@@ -65,21 +66,22 @@ worktrees. Commit and push completed changes to `origin/main`.
 ### Dev/prod parity
 
 Every change must work the same way in both **local dev** (`npm run dev`,
-served by Vite) and **production** (deployed to Vercel). The two environments
-are independent: Vite's dev server does **not** read `vercel.json`, so
+served by Vite) and **production** (deployed to Cloudflare Pages). The two environments
+are independent: Vite's dev server does **not** read `public/_redirects` or
+`public/_headers`, so
 anything configured there — redirects, rewrites, headers, trailing-slash
 behaviour — has no effect locally unless explicitly mirrored.
 
-When you add or change a Vercel rule, add a matching dev-server middleware in
+When you add or change a production hosting rule, add a matching dev-server middleware in
 `vite.config.ts`. The `staticTalksDevServer` plugin is an example: it
 replicates the `/talks/:talk` → `/talks/:talk/` 308 redirect from
-`vercel.json` so talks render the same way locally as in prod.
+`public/_redirects` so talks render the same way locally as in prod.
 
 When verifying a change, exercise both:
 
 - `npm run dev` (Vite) — `curl` or browser the affected paths.
-- A Vercel preview deploy, or at minimum `npm run build` + an inspection of
-  `dist/` against the rules in `vercel.json`.
+- A Cloudflare Pages preview deploy, or at minimum `npm run build` + an
+  inspection of `dist/` against `public/_redirects` and `public/_headers`.
 
 If you can't verify one side, say so explicitly rather than assuming parity.
 
@@ -181,7 +183,7 @@ If you can't verify one side, say so explicitly rather than assuming parity.
   - **Data science posts**: scipy/matplotlib/seaborn code, probability notation
     ($X\sim N(0,1)$, $\mathbb{E}[X]$), references to papers with [Author (Year)] links.
   - **Vue.js posts**: component code snippets, `npm install` commands, deployment
-    via Vercel (`vercel --prod`), open-source repo links.
+    via Cloudflare Pages Git integration, open-source repo links.
   - **Set theory posts**: heavy LaTeX math, references to specific papers/theorems,
     diagrams of large cardinal hierarchies, "Let's start from the beginning".
   - **Package announcements**: GitHub + pCloud links, feature bullet lists, comparison
@@ -199,7 +201,7 @@ If you can't verify one side, say so explicitly rather than assuming parity.
 - Self-contained decks live in `public/talks/<slug>/index.html` plus
   `public/talks/<slug>/media/...`. They reference media with relative paths,
   so they must be served with the URL ending in `/`. The `/talks/<slug>` →
-  `/talks/<slug>/` 308 redirect is configured in both `vercel.json` and the
+  `/talks/<slug>/` 308 redirect is configured in both `public/_redirects` and the
   `staticTalksDevServer` dev middleware.
 - Link to them from `talks.yaml` as `/talks/<slug>/` (with trailing slash) to
   skip the redirect hop.
@@ -225,10 +227,11 @@ If you can't verify one side, say so explicitly rather than assuming parity.
 - **Production feeds are generated during `npm run build`** by
   `src/build/feeds.ts`. `make generate_rss` only refreshes the tracked
   `public/atom.xml` used by the local dev server; commit it when changed.
-- **SPA fallback**: `vercel.json` rewrites everything that isn't a static
-  file to `/index.html` so Vue Router can handle it. There's no server; don't
-  add server-side routes. Vue Router 4 matches non-strict by default, so
-  `/posts` and `/posts/` both resolve to the same route.
+- **Static routing**: `vite-ssg` prerenders routes to HTML. Cloudflare Pages
+  serves `dist/404.html` for unknown paths; Vue Router handles client-side
+  navigation. There's no server; don't add server-side routes. Vue Router 4
+  matches non-strict by default, so `/posts` and `/posts/` resolve to the
+  same route during client-side navigation.
 - **MathJax 3** config lives inline in `index.html`. Inline math: `$...$` or
   `\(...\)`; display: `$$...$$` or `\[...\]`. Re-typesetting after route
   navigation is triggered in `PostView.vue` via `MathJax.typesetPromise()`.
@@ -236,7 +239,7 @@ If you can't verify one side, say so explicitly rather than assuming parity.
   parses them. A malformed prefix will crash the feed build. Sort order
   across the site is plain string-descending on the filename stem, which is
   equivalent to date-descending because of the prefix.
-- The `.venv/`, `node_modules/`, `dist/`, `.vercel/` directories are local
+- The `.venv/`, `node_modules/`, `dist/` directories are local
   artifacts. `dist/` is the Vite build output.
 
 ## Common commands
@@ -246,5 +249,5 @@ make install      # npm install (also wires up simple-git-hooks)
 make run          # npm run dev
 npm run build      # vue-tsc + vite-ssg build (generates production feeds)
 make generate_rss  # refresh public/atom.xml for local dev (no git ops)
-git push origin main # Vercel deploys main automatically
+git push origin main # Cloudflare Pages deploys main automatically
 ```
