@@ -27,9 +27,6 @@ const url = computed(() => `/posts/${id}`);
 h3 {
   margin-bottom: -10px;
 }
-p {
-  display: inline-block;
-}
 .post-title:hover {
   color: var(--accent-color);
 }

@@ -1,6 +1,8 @@
 // Eagerly imports frontmatter for every post so SSR and client both have
 // synchronous access to titles, subtitles, and descriptions without async
 // dynamic imports.
+import { previewText } from "./previewText";
+
 interface Frontmatter {
   title?: string;
   subtitle?: string;
@@ -40,7 +42,7 @@ export const postMeta: Record<string, PostMeta> = Object.fromEntries(
         id,
         title: fm.title ?? "",
         subtitle: fm.subtitle ?? "",
-        description: fm.meta ?? "",
+        description: previewText(fm.meta ?? ""),
         date: formatDate(id),
         tags: fm.tags ?? "",
       },
