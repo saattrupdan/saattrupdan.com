@@ -200,10 +200,12 @@ particular external call has to go through the project's shared client.
 I can put all of that in `AGENTS.md`, but I don't want the reliability of the factory to
 depend on the agent remembering a paragraph it read forty tool calls ago.
 
-[rulecast](https://github.com/syv-ai/rulecast) is interesting because it brings those
-conventions into the feedback loop. Rules select files, run a detector, and return a
-finding together with relevant documentation. The agent gets the correction where it is
-needed, rather than another large document to absorb before starting.
+That's why we built [rulecast](https://github.com/syv-ai/rulecast): to bring those
+conventions into the feedback loop. The idea wasn't to write another general-purpose
+linter, but to connect the project's rules to the moment an agent needs them. Rules
+select files, run a detector, and return a finding together with relevant documentation.
+The agent gets the correction where it is needed, rather than another large document to
+absorb before starting.
 
 Its detectors include regexes, structural patterns through ast-grep, path rules, linter
 integrations, external commands and existing hooks. There's also an opt-in LLM detector
@@ -243,10 +245,12 @@ For Slopo, I'd keep the review workflow separate unless I deliberately build and
 validate an adapter. A similarity report isn't automatically a collection of blocking
 violations just because another tool can run its command.
 
-At the time of writing, rulecast's native agent hooks support Claude Code. Other agents
-can use the same configured rules through Git hooks and CI, but that isn't the same as
-having an equivalent native edit hook. In particular, I wouldn't claim that installing
-it magically wires these checks into my Pi setup.
+We designed rulecast to keep the project rules separate from the agent harness. Harness
+integrations deliver findings while the agent works; Git hooks and CI check the same
+rules at the commit and integration boundaries. Switching harnesses shouldn't mean
+rewriting the project's conventions or losing its quality checks. The integration still
+needs to be installed and verified in each environment: a rule in a config file isn't
+useful if nothing actually runs it.
 
 That's my "almost everything else": a way to express and deliver project-specific
 feedback, not a universal correctness detector. I'd prefer a mechanical rule whenever
