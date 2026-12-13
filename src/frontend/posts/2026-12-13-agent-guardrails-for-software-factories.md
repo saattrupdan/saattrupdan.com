@@ -2,9 +2,9 @@
 title: Agent Guardrails for Software Factories
 subtitle: Keeping code healthy when writing it is no longer the bottleneck
 meta:
-  Linting and type checks are only the start. I explore Vulture and Knip for dead code,
-  Slopo for duplicated logic, and rulecast for keeping coding agents within project
-  conventions.
+  How do you keep a codebase healthy when agents run it autonomously? I explore Vulture
+  and Knip for dead code, Slopo for duplicated logic, and our tool rulecast for project
+  conventions in human-on-the-loop software factories.
 tags: agentic coding, software engineering, software factories, python, typescript
 ---
 
@@ -13,9 +13,10 @@ tags: agentic coding, software engineering, software factories, python, typescri
 I've been thinking about what happens when writing code stops being the slow part of
 software development. In my
 <router-link to="/posts/2026-06-02-agentic-coding-v3-pi">post about my Pi
-setup</router-link>, I covered how I work with coding agents. But giving an agent more
-autonomy raises another question: how do I stop it from making the codebase worse while
-successfully completing every individual task?
+setup</router-link>, I covered how I work with coding agents. But what happens when I'm
+no longer reviewing their changes at all? If agents run the application autonomously,
+how do we stop them from making the codebase worse while successfully completing every
+individual task?
 
 A feature can work, its tests can pass, and the implementation can still leave behind an
 unused abstraction, a second version of an existing helper, or a dependency that nobody
@@ -29,10 +30,21 @@ still a small change to fix.
 
 ### What I mean by a software factory
 
-I'm using _software factory_ to mean a workflow where agents take work from a
-specification through implementation, checks and review, with less human involvement in
-each edit. It doesn't have to mean nobody ever reads the code. The important shift is
-that a person is no longer personally supervising every line being produced.
+By _software factory_, I mean a codebase or application run fully and autonomously by
+agents. Agents implement changes, review each other's work, resolve findings, merge and
+operate the application within their assigned authority. A human isn't waiting at the
+end of every pull request with an approve button.
+
+That's _human-on-the-loop_ (HOTL), rather than _human-in-the-loop_ (HITL). Humans can
+monitor the factory, change its objectives and policies, pause it, or intervene when
+needed. But they're not a required step in its review process. If every change waits for
+me to check the diff, I've built an assistant workflow, not an autonomous factory.
+
+That distinction matters for guardrails. A report that tells me what to look at next
+isn't enough. The factory needs a way to interpret the finding, decide what action is
+allowed, verify the result and continue without my approval. Where it can't establish
+that a change is acceptable, it needs to withhold that change rather than quietly turn
+uncertainty into permission.
 
 That changes what I need from the development environment. A convention sitting in
 `AGENTS.md` is useful guidance, but it isn't an acceptance check. The agent can forget
@@ -104,10 +116,12 @@ called through a name assembled at runtime can look unused to a static analyser.
 records defined and used names rather than building a complete, scope-aware model of
 runtime execution, so it can miss dead code as well as report live code.
 
-I'd treat the first run as an inventory to investigate, not a deletion queue. Review the
-real entry points and add narrow, reviewed whitelists for implicit use. Don't ask the
-agent to silence the entire report by generating a whitelist of everything it found.
-That's a surprisingly efficient way to install a check that checks nothing.
+I'd treat the first run as an inventory for an analysis agent to investigate, not a
+deletion queue. A reviewer agent should check the real entry points and the evidence for
+implicit use before accepting a narrow whitelist through the factory's policy process.
+The implementation agent shouldn't silence the entire report by generating a whitelist
+of everything it found. That's a surprisingly efficient way to install a check that
+checks nothing.
 
 There's another wrinkle: including tests in the scan can make a helper look used even if
 only its own tests call it. Excluding tests can instead flag legitimate test utilities.
@@ -131,9 +145,10 @@ loaded module can be perfectly live without having an ordinary import path from 
 application. Public library exports also need different treatment from internal
 application exports.
 
-In both languages, I'd begin by reviewing findings and then make well-understood
-categories blocking. The desired outcome isn't a smaller report. It's less unnecessary
-code, without accidentally deleting an entry point.
+In both languages, I'd start with an automated triage phase and make well-understood
+categories blocking. Findings with unresolved entry-point questions should block the
+affected cleanup, not invite a guess. The desired outcome isn't a smaller report. It's
+less unnecessary code, without accidentally deleting an entry point.
 
 ### Slopo: haven't we written this before?
 
@@ -175,19 +190,26 @@ pass, `slopo analyze` examines the whole indexed codebase instead.
 The report is a starting point for review, not proof that two functions are equivalent.
 Two parsers might look similar but deliberately accept different formats. Two small
 functions might be easier to maintain separately than through an abstraction with six
-Boolean arguments. I'd ask the agent to read the candidate implementations and their
-callers, explain whether they represent the same responsibility, and only then propose
-consolidation.
+Boolean arguments. A reviewer agent needs to read the candidate implementations and
+their callers, determine whether they represent the same responsibility, and record the
+evidence for consolidation or separation. If consolidation is warranted, the
+implementation agent can make that change and send it back through verification.
 
 There's a practical privacy consideration too: an API-backed embedding configuration
 sends the selected code to the provider. Slopo also documents a local-model option. For
 private repositories, that choice belongs in the setup decision, not as a surprise after
 the first indexing run.
 
-I wouldn't initially make "Slopo found something similar" a hard merge failure. I'd make
-reviewing newly introduced similarity part of acceptance, with an explicit disposition:
-reuse the existing implementation, consolidate, or keep the separation for a stated
-reason.
+I wouldn't make "Slopo found something similar" an automatic rejection. I'd make an
+agent review of newly introduced similarity part of acceptance, with an explicit
+disposition: reuse the existing implementation, consolidate, or keep the separation for
+an evidenced reason. An unresolved finding would hold the change; an accepted
+disposition would let the factory continue. Neither route requires a human to read every
+report.
+
+That's a workflow I'd build around Slopo, not a claim that its CLI already implements an
+autonomous acceptance policy. Detecting similarity and deciding what to do about it are
+different jobs.
 
 ### Rulecast: the rules specific to this project
 
@@ -262,12 +284,12 @@ uncertainty; I wouldn't silently give them the authority of a compiler error.
 Running every tool after every keystroke is a good way to make nobody want to use the
 factory. I'd split the work by latency and scope:
 
-| Boundary                    | Checks I'd put there                                                           |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| During edits                | Fast file-local linting and mechanical convention checks                       |
-| Before a task is handed off | Project type checks, relevant tests, Vulture or Knip, and Slopo review         |
-| Before merging              | Required checks on the integrated revision, plus review of unresolved findings |
-| Periodically                | Whole-repository scans to revisit old code and accepted exceptions             |
+| Boundary                    | Checks I'd put there                                                                         |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| During edits                | Fast file-local linting and mechanical convention checks                                     |
+| Before a task is handed off | Project type checks, relevant tests, Vulture or Knip, and Slopo review                       |
+| Before merging              | Required checks on the integrated revision and agent review; no unresolved blocking findings |
+| Periodically                | Whole-repository scans to revisit old code and accepted exceptions                           |
 
 Dead-code and duplication checks need context outside the edited file. Restricting them
 to the changed lines may make them faster while removing the information that makes them
@@ -283,12 +305,26 @@ CI still needs their pinned versions and configuration.
 A mature repository will probably have an existing backlog. I'd record and review that
 separately, then block new violations where the tool supports a suitable baseline or
 comparison. That isn't a reason to reset the baseline whenever a check becomes
-inconvenient. Exceptions should be narrow and explain why the flagged code is valid.
+inconvenient. Exceptions should be narrow, carry evidence for why the flagged code is
+valid, and be accepted by the designated policy-review process rather than by the agent
+that wants its change to pass.
 
-The agent also needs a stopping condition. If the same finding survives a few focused
-repair attempts, stop and hand over the finding, attempted fixes and remaining
-uncertainty. Otherwise the factory can spend an afternoon moving the problem between
-files until the token budget gives up.
+The factory also needs a stopping condition. If the same finding survives a bounded
+number of repair attempts, it should park the change, preserve the finding and attempted
+fixes, and emit an event visible to monitoring. Other independent work can continue if
+it's safe to do so. Otherwise the factory can spend an afternoon moving the problem
+between files until the token budget gives up.
+
+That isn't a hidden human approval queue. A human may intervene from the monitoring
+loop, but the factory's default action is already defined: don't merge the unresolved
+change. An unavailable checker is a different state from a clean result, too. Retry it
+within a budget, then hold the work if that check is required. "The tool didn't run"
+mustn't become "the tool found nothing".
+
+The monitoring view should expose outcomes, not just activity: accepted and held
+changes, recurring findings, exhausted repair budgets, skipped checks and changes to
+exceptions. I want to see whether the factory is maintaining its standards, not just
+whether its agents are busy.
 
 ### Who guards the guardrails?
 
@@ -296,19 +332,32 @@ There's a slightly uncomfortable detail here: the agent modifying the implementa
 also be able to modify the rules, exclusions and tests that judge it. A green check
 after broadening an ignore pattern isn't necessarily progress.
 
-I'd treat changes to acceptance criteria as a separate review concern. An agent can
-propose a legitimate configuration fix, but it shouldn't approve its own exception.
-Required CI checks, protected branches and review of rule changes provide a boundary
-outside the agent's promise to behave.
+I'd separate implementation authority from acceptance-policy authority. An
+implementation agent can propose a legitimate configuration fix, but it shouldn't
+approve its own exception. A separate policy-review agent can evaluate such changes
+against an established policy, with its own checks and a recorded decision.
+
+That separation needs enforcement outside the implementation agent: restricted
+credentials, protected check configuration and required CI gates. Merely naming a second
+agent "reviewer" doesn't stop the first one from rewriting the rules. Reviewer agents
+can also share the same blind spots, so agreement isn't proof; the evidence from
+mechanical checks and behavioural tests still matters.
+
+Humans set the authority boundaries and can change them from the monitoring loop. Inside
+those boundaries, acceptance and review remain autonomous. If a proposed exception falls
+outside the factory's delegated authority, the change stays held; the factory doesn't
+grant itself broader permissions.
 
 These tools are quality controls, not a security sandbox. They don't replace restricted
 credentials, filesystem and network permissions, or explicit authority to deploy. An
 agent can produce beautifully linted code and still take an action it wasn't allowed to
 take.
 
-And none of the tools answers the most important question: did we build the right thing?
-I still need a clear specification, meaningful behavioural tests and a person
-accountable for what gets shipped.
+And none of the tools answers the most important question on its own: did we build the
+right thing? The factory still needs explicit objectives, meaningful behavioural tests
+and acceptance evidence. Humans remain accountable for the objectives and authority they
+delegate, but they don't have to review each implementation. Monitoring the
+application's outcomes is different from approving its pull requests.
 
 What I like about this stack is that it makes several smaller questions much cheaper to
 answer. Ruff and ESLint catch local mistakes. Type checkers catch mismatched contracts.
@@ -318,4 +367,5 @@ the problem. Rulecast brings the project's own conventions into the loop.
 The point of a software factory isn't to produce the largest possible pile of code. It's
 to turn a specification into a maintainable change with evidence that it's ready. I'd
 rather have the agents spend some of their newfound speed deleting unnecessary code than
-leave me a larger pile to understand.
+autonomously accumulate a larger pile of it. The human stays on the loop; keeping the
+codebase healthy has to be part of the factory itself.
