@@ -41,9 +41,6 @@ A report telling me what to look at next isn't enough. The factory needs to inte
 findings, fix problems and verify the result without my approval. If it can't establish
 that a change is acceptable, it needs to withhold that change.
 
-This isn't a complete factory I've benchmarked. It's how I'd structure its quality
-controls. Let's dive in.
-
 ### The boring checks are still the foundation
 
 I'd start with [Ruff](https://docs.astral.sh/ruff/) for Python linting and formatting,
@@ -130,38 +127,45 @@ pass their tests. Now a bug fix has two places to go.
 looks for similar logic despite different names or structure, rather than only copied
 text. It also prioritises similarity between code sitting far apart in the codebase.
 
-After configuring the source directory and embedding model with `slopo init`, the manual
-CLI workflow is:
+To make this easier to use, we've also added
+[slopo-pre-commit](https://github.com/syv-ai/slopo-pre-commit). It packages Slopo as a
+reusable pre-commit hook, installing its dependencies in an isolated environment and
+running indexing, embedding and whole-source-tree analysis together. With v0.2.0,
+there's no separate `slopo.conf.yaml` to maintain: configure the embedding service
+through `--embedding` in `.pre-commit-config.yaml`. The project doesn't need Slopo or uv
+installed; the hook requires Python 3.12 or later.
+
+By default it scans the repository, excluding common tooling, vendor and generated
+directories. It doesn't automatically follow `.gitignore`, so use `--source-dir` and
+`--exclude` to narrow the scan where needed. Existing Slopo configs remain supported for
+advanced settings.
+
+Once configured, install and run it with:
 
 ```bash
-slopo index
-slopo embed
-slopo review
+pre-commit install
+pre-commit run slopo --all-files
 ```
 
-`index` and `embed` refresh the information used by the report. `review` defaults to
-comparing against `HEAD`, useful for uncommitted work. For a committed feature branch,
-choose the intended base explicitly, making sure the reference is up to date:
-
-```bash
-slopo review --base origin/main
-```
-
-For a whole-codebase maintenance pass, use `slopo analyze`.
+The hook fails on unignored duplicates, failed analysis stages or unavailable embedding
+providers. That gives the factory a concrete check to act on, without relying on an
+agent remembering to run each Slopo command.
 
 Similarity isn't proof of equivalence. Two parsers might deliberately accept different
 formats. Two small functions might be simpler than a shared abstraction with six Boolean
 arguments. A reviewer agent needs to inspect the implementations and callers, then
 record a decision: reuse, consolidate, or keep separate for an evidenced reason.
 
-I'd make that decision part of acceptance, rather than automatically rejecting every
-match. Unresolved findings hold the change; accepted decisions let it continue. This is
-a workflow to build around Slopo, not an autonomous acceptance policy supplied by its
-CLI.
+The hook blocks on unignored findings; the reviewer agent still needs to decide whether
+to consolidate or record a narrow, evidenced exception in `slopo.ignore.txt` (or a file
+selected with `--ignore-file`). Resolving the finding and rerunning the hook lets the
+change continue. The hook supplies the check, not the judgement about whether two
+implementations should become one.
 
-One setup consideration: API-backed embeddings send selected code to the provider. Slopo
-also documents a local-model option. For private repositories, make that choice before
-the first run.
+One setup consideration: API-backed embeddings send selected code to the provider. Our
+hook supports local embeddings and ordered provider fallbacks, but configuring a remote
+fallback permits that transfer if the local service is unavailable. For private
+repositories, choose deliberately; local-only means listing only local providers.
 
 ### Rulecast: the rules specific to this project
 
@@ -212,71 +216,19 @@ correctness. I'd prefer mechanical checks wherever possible. Model-based judgeme
 evaluation and a budget; they shouldn't silently acquire the authority of a compiler
 error.
 
-### Put checks where the feedback is useful
+### Keeping the factory maintainable
 
-Detection and delivery are different jobs. Ruff remains the Python linter; Knip analyses
-unused exports. Rulecast can invoke these tools and attach project context. Its command
-recipes include Vulture, Knip and type checkers. I'd keep Slopo's review workflow
-separate unless I deliberately build and validate an adapter: a similarity report isn't
-automatically a set of blocking violations.
+Ruff/ESLint and type checkers provide the foundation. Vulture/Knip help find code that's
+no longer needed, Slopo flags logic we may have written twice, and rulecast brings our
+project conventions into the agent's feedback loop. Together, they make code health
+something the factory can act on, rather than something a human has to check after every
+change.
 
-I'd split checks by latency and scope:
+That's what matters to me about HOTL: humans can monitor and intervene, but routine
+review and maintenance belong inside the autonomous workflow. Writing code faster isn't
+much of a win if the application becomes harder to change every week. I'd rather have a
+factory that keeps its codebase manageable as it goes.
 
-| Boundary       | Checks                                                             |
-| -------------- | ------------------------------------------------------------------ |
-| During edits   | Fast file-local linting and convention checks                      |
-| Task handoff   | Project type checks, relevant tests, Vulture or Knip, Slopo review |
-| Before merging | Checks on the integrated revision and agent review                 |
-| Periodically   | Whole-repository scans and re-evaluation of exceptions             |
-
-Dead-code and duplication checks need context outside the edited file. Analyse the
-project even when the acceptance policy only blocks newly introduced findings. And check
-the actual integrated revision: two healthy branches can still conflict.
-
-`rulecast run` checks staged files by default. CI can compare revisions with
-`--from-ref` and `--to-ref`; `--all-files` supports wider sweeps. I'd also use
-`rulecast doctor --ci` to catch degraded setups. CI still needs the underlying tools,
-pinned versions and configuration.
-
-For existing violations, establish a reviewed baseline where supported, rather than
-requiring every task to fix the backlog. Don't reset it whenever a check becomes
-inconvenient. Exceptions need evidence and acceptance separate from the agent trying to
-get its implementation through.
-
-Repair loops need limits too. After a bounded number of failed attempts, park the
-change, preserve the findings and attempted fixes, and emit a monitoring event. A
-missing required checker should also hold the work after bounded retries. "Didn't run"
-mustn't mean "found nothing".
-
-This isn't a hidden human approval queue: withholding unresolved work is the default
-autonomous action. Humans can intervene, but independent work can continue without them.
-Monitoring should show accepted and held changes, recurring findings, exhausted budgets
-and skipped checks—not just busy agents.
-
-### Who guards the guardrails?
-
-The implementation agent may also be able to modify the rules, exclusions and tests
-judging it. A green check after broadening an ignore pattern isn't necessarily progress.
-
-I'd separate implementation authority from acceptance-policy authority. An agent can
-propose a configuration fix, but a separate policy-review agent evaluates it against
-established policy, with checks and a recorded decision.
-
-Enforce that boundary through restricted credentials, protected check configuration and
-required CI gates. Calling a second agent "reviewer" doesn't stop the first rewriting
-the rules. Nor does agreement prove correctness: agents can share blind spots, so
-mechanical checks and behavioural evidence still matter.
-
-Humans set authority boundaries from the monitoring loop. Inside them, review and
-acceptance remain autonomous. Outside them, work stays held; the factory doesn't grant
-itself broader permissions. These quality tools aren't a security sandbox or a
-replacement for filesystem, network and deployment controls.
-
-Ruff and ESLint catch local mistakes. Type checkers catch mismatched contracts. Vulture
-and Knip question what's still needed. Slopo asks whether we've already solved the
-problem. Rulecast brings the project's conventions into the loop.
-
-None of them decides whether we're building the right thing. That still takes explicit
-objectives, behavioural tests and acceptance evidence. The point isn't to produce the
-largest pile of code, but to keep delivering maintainable changes. The human stays on
-the loop; keeping the codebase healthy has to be part of the factory itself.
+We're all still figuring out how to do this properly. This is my attempt, not a finished
+recipe for autonomous software development. As we learn what works and where these
+checks fall short, I'm sure we'll improve both the tools and the workflows around them.
