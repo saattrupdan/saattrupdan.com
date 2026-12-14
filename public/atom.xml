@@ -4,11 +4,19 @@
   <link rel="alternate" type="text/html" href="https://saattrupdan.com"/>
   <link rel="self" type="application/atom+xml" href="https://saattrupdan.com/atom.xml"/>
   <subtitle>Blog posts by Dan Saattrup Smart</subtitle>
-  <updated>2026-11-21T00:00:00Z</updated>
+  <updated>2026-12-14T00:00:00Z</updated>
   <id>https://saattrupdan.com</id>
   <author>
     <name>Dan Saattrup Smart</name>
   </author>
+  <entry>
+    <title>Agent Guardrails for Software Factories</title>
+    <link rel="alternate" type="text/html" href="https://saattrupdan.com/posts/2026-12-14-agent-guardrails-for-software-factories"/>
+    <id>https://saattrupdan.com/posts/2026-12-14-agent-guardrails-for-software-factories</id>
+    <published>2026-12-14T00:00:00Z</published>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <summary>How do you keep a codebase healthy when agents run it autonomously? I explore Vulture and Knip for dead code, Slopo for duplicated logic, and our tool rulecast for project conventions in human-on-the-loop software factories.</summary>
+  </entry>
   <entry>
     <title>Running Pi from my phone</title>
     <link rel="alternate" type="text/html" href="https://saattrupdan.com/posts/2026-11-21-running-pi-from-my-phone"/>
@@ -160,13 +168,5 @@
     <published>2020-04-05T00:00:00Z</published>
     <updated>2020-04-05T00:00:00Z</updated>
     <summary>Quantile regression forests (QRFs) is a way to make a random forest output quantiles and thereby quantify its own uncertainty. Furthermore, this method only requires training the forest once. We compare the QRFs to bootstrap methods on the hourly bike rental data set.</summary>
-  </entry>
-  <entry>
-    <title>Quantile Regression</title>
-    <link rel="alternate" type="text/html" href="https://saattrupdan.com/posts/2020-03-09-quantile-regression"/>
-    <id>https://saattrupdan.com/posts/2020-03-09-quantile-regression</id>
-    <published>2020-03-09T00:00:00Z</published>
-    <updated>2020-03-09T00:00:00Z</updated>
-    <summary>This is an introduction to quantile regression models, which are models that natively outputs prediction intervals directly. We discuss the pros and cons of the methods, and provide implementations for both linear quantile regression and quantile neural networks in PyTorch.</summary>
   </entry>
 </feed>

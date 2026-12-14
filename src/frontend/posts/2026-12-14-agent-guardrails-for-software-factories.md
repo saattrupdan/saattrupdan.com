@@ -8,8 +8,6 @@ meta:
 tags: agentic coding, software engineering, software factories, python, typescript
 ---
 
-> Draft — not yet published.
-
 In my <router-link to="/posts/2026-06-02-agentic-coding-v3-pi">post about my Pi
 setup</router-link>, I covered how I work with coding agents. But what happens when I'm
 no longer reviewing their changes at all? If agents run the application autonomously,
