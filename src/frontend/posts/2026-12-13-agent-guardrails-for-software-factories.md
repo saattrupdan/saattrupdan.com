@@ -130,22 +130,35 @@ text. It also prioritises similarity between code sitting far apart in the codeb
 To make this easier to use, we've also added
 [slopo-pre-commit](https://github.com/syv-ai/slopo-pre-commit). It packages Slopo as a
 reusable pre-commit hook, installing its dependencies in an isolated environment and
-running indexing, embedding and whole-source-tree analysis together. With v0.2.0,
-there's no separate `slopo.conf.yaml` to maintain: configure the embedding service
-through `--embedding` in `.pre-commit-config.yaml`. The project doesn't need Slopo or uv
-installed; the hook requires Python 3.12 or later.
+running indexing, embedding and whole-source-tree analysis together. There's no separate
+`slopo.conf.yaml` to maintain: configure the embedding service through `--embedding` in
+`.pre-commit-config.yaml`. The project doesn't need Slopo or uv installed; the hook
+requires Python 3.12 or later.
 
 By default it scans the repository, excluding common tooling, vendor and generated
 directories. It doesn't automatically follow `.gitignore`, so use `--source-dir` and
 `--exclude` to narrow the scan where needed. Existing Slopo configs remain supported for
 advanced settings.
 
-Once configured, install and run it with:
+For example, with the local Jina embedding server from the hook's setup guide running on
+port 8080, add this to `.pre-commit-config.yaml`:
 
-```bash
-pre-commit install
-pre-commit run slopo --all-files
+```yaml
+repos:
+  - repo: https://github.com/syv-ai/slopo-pre-commit
+    rev: v0.9.1
+    hooks:
+      - id: slopo
+        args:
+          - --embedding
+          - http://localhost:8080/v1
+          - jina-code-embeddings-0.5b
+          - "896"
 ```
+
+Then run `pre-commit install` and `pre-commit run slopo --all-files`. The model name and
+896 embedding dimensions must match the running server. Add `.slopo/` and
+`.slopo-check-*/` to `.gitignore` for the hook's local caches.
 
 The hook fails on unignored duplicates, failed analysis stages or unavailable embedding
 providers. That gives the factory a concrete check to act on, without relying on an
