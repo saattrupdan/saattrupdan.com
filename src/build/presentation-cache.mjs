@@ -114,16 +114,6 @@ export function presentationCachePlugin(projectRoot) {
         for (const event of ["change", "add", "unlink"])
           server.watcher.off(event, changed);
       });
-      server.middlewares.use((req, res, next) => {
-        const path = (req.url ?? "").split("?")[0];
-        if (
-          path.startsWith(presentationBase) &&
-          !path.slice(presentationBase.length).includes("/")
-        ) {
-          res.setHeader("Cache-Control", "no-cache");
-        }
-        next();
-      });
     },
   };
 }

@@ -59,27 +59,52 @@ function generateFeeds(): Plugin {
   };
 }
 
-// Mirror production redirects and PDF aliases for standalone talks.
-//   /talks/<slug>      -> 308 redirect to /talks/<slug>/
-//   /talks/<slug>/     -> serve public/talks/<slug>/index.html
-//   /talks/<slug>.pdf  -> serve public/talks/<slug>/<slug>.pdf
-// Without this, Vite would fall through to the SPA shell and render blank.
-function staticTalksDevServer(): Plugin {
+function staticHostingDevServer(): Plugin {
+  const redirects = new Map([
+    ["/aboutme", "/"],
+    ["/index", "/posts"],
+    ["/podcasts", "/talks"],
+  ]);
+  for (const path of sitemapStaticRoutes) {
+    redirects.set(path === "/" ? "/index.html" : path + ".html", path);
+  }
+  redirects.set("/404.html", "/404");
+  for (const name of postNames) {
+    redirects.set(`/posts/${name}.html`, `/posts/${name}`);
+  }
   return {
-    name: "serve-talks-index",
+    name: "static-hosting-dev-server",
     apply: "serve",
     configureServer(server) {
       const publicDir = resolve(
         fileURLToPath(new URL("./public", import.meta.url)),
       );
       server.middlewares.use((req, res, next) => {
-        const [pathname, query] = (req.url ?? "").split("?");
+        const url = new URL(req.url ?? "/", "http://localhost");
+        const { pathname, search } = url;
+        const redirect = redirects.get(pathname);
+        if (redirect) {
+          res.statusCode = 308;
+          res.setHeader("Location", redirect + search);
+          res.end();
+          return;
+        }
+        if (pathname === "/atom.xml") {
+          res.setHeader("Content-Type", "application/atom+xml; charset=utf-8");
+          res.setHeader(
+            "Cache-Control",
+            "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+          );
+        }
+        if (pathname.startsWith("/talks/evolution-of-evaluation/")) {
+          res.setHeader("Cache-Control", "no-cache, no-transform");
+        }
 
         const pdfMatch = pathname.match(/^\/talks\/([^/.]+)\.pdf$/);
         if (pdfMatch) {
           const slug = pdfMatch[1];
           if (existsSync(resolve(publicDir, "talks", slug, `${slug}.pdf`))) {
-            req.url = `/talks/${slug}/${slug}.pdf${query ? `?${query}` : ""}`;
+            req.url = `/talks/${slug}/${slug}.pdf${search}`;
           }
           return next();
         }
@@ -90,13 +115,13 @@ function staticTalksDevServer(): Plugin {
         const indexPath = resolve(publicDir, "talks", slug, "index.html");
         if (!existsSync(indexPath)) return next();
         if (match[2] === "") {
-          const target = `/talks/${slug}/${query ? `?${query}` : ""}`;
+          const target = `/talks/${slug}/${search}`;
           res.statusCode = 308;
           res.setHeader("Location", target);
           res.end();
           return;
         }
-        req.url = `/talks/${slug}/index.html${query ? `?${query}` : ""}`;
+        req.url = `/talks/${slug}/index.html${search}`;
         next();
       });
     },
@@ -124,7 +149,7 @@ export default defineConfig({
   },
   plugins: [
     presentationCachePlugin(__dirname),
-    staticTalksDevServer(),
+    staticHostingDevServer(),
     Vue({
       include: [/\.vue$/, /\.md$/],
     }),

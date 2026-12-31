@@ -17,10 +17,13 @@ website, deployed to Cloudflare Pages at https://www.saattrupdan.com.
   for local feed generation; nothing is served from Python.
 - **Deploy**: Cloudflare Pages project `saattrupdan-com` deploys pushes to
   `main` through Git integration. The site is prerendered by `vite-ssg`;
-  `public/_redirects` and `public/_headers` configure production hosting.
+  `public/_redirects` and `public/_headers` configure Pages hosting. Sparkie uses
+  `compose.yaml` and `deployment/nginx.conf`; see the
+  [deployment ADR](docs/adr/0001-independent-sparkie-deployment.md).
 - **Feeds**: The Vite build writes `dist/sitemap.xml` and `dist/atom.xml` from
   `src/build/feeds.ts`. `public/atom.xml` is a tracked local-dev copy.
-- **Analytics**: Piwik Pro snippet in `index.html`.
+- **Analytics**: self-hosted Umami in `index.html`, restricted to the two production
+  hostnames. Keep Pages-wide injection disabled to preserve standalone presentation hashes.
 
 ## Layout
 
@@ -45,7 +48,7 @@ src/
   backend/
     generate_rss.py        # refreshes the tracked public/atom.xml local-dev copy
 public/                    # static assets: atom.xml, cv.pdf, favicon.ico, diagrams/, notes/, talks/
-index.html                 # MathJax + Piwik + #app mount
+index.html                 # Umami + #app mount
 vite.config.ts             # Vue + Markdown + YAML + feed generation; "@" → src/frontend
 public/_redirects          # Cloudflare Pages redirects and PDF aliases
 public/_headers            # Cloudflare Pages caching and content-type headers
@@ -73,7 +76,7 @@ anything configured there — redirects, rewrites, headers, trailing-slash
 behaviour — has no effect locally unless explicitly mirrored.
 
 When you add or change a production hosting rule, add a matching dev-server middleware in
-`vite.config.ts`. The `staticTalksDevServer` plugin is an example: it
+`vite.config.ts`. The `staticHostingDevServer` plugin is an example: it
 replicates the `/talks/:talk` → `/talks/:talk/` 308 redirect from
 `public/_redirects` so talks render the same way locally as in prod.
 
@@ -202,7 +205,7 @@ If you can't verify one side, say so explicitly rather than assuming parity.
   `public/talks/<slug>/media/...`. They reference media with relative paths,
   so they must be served with the URL ending in `/`. The `/talks/<slug>` →
   `/talks/<slug>/` 308 redirect is configured in both `public/_redirects` and the
-  `staticTalksDevServer` dev middleware.
+  `staticHostingDevServer` dev middleware.
 - Link to them from `talks.yaml` as `/talks/<slug>/` (with trailing slash) to
   skip the redirect hop.
 

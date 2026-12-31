@@ -1,0 +1,7 @@
+.git
+node_modules
+dist
+.vite-ssg-temp
+.venv
+.env*
+.DS_Store
