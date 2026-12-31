@@ -1,7 +1,8 @@
 # AGENTS.md
 
 Notes for agents working in this repo. The repo is Dan Saattrup Smart's personal
-website, deployed to Cloudflare Pages at https://www.saattrupdan.com.
+website, served from Sparkie at https://www.saattrupdan.com. Cloudflare Pages is
+retained for rollback.
 
 ## Stack
 
@@ -15,11 +16,12 @@ website, deployed to Cloudflare Pages at https://www.saattrupdan.com.
   bundled; add new ones there if you introduce a new code-fence language).
 - **Backend**: tiny Python (>=3.11) helpers under `src/backend/`, run via `uv`
   for local feed generation; nothing is served from Python.
-- **Deploy**: Cloudflare Pages project `saattrupdan-com` deploys pushes to
-  `main` through Git integration. The site is prerendered by `vite-ssg`;
-  `public/_redirects` and `public/_headers` configure Pages hosting. Sparkie uses
-  `compose.yaml` and `deployment/nginx.conf`; see the
-  [deployment ADR](docs/adr/0001-independent-sparkie-deployment.md).
+- **Deploy**: Sparkie serves the `vite-ssg` build via `compose.yaml` and
+  `deployment/nginx.conf`, behind shared Caddy. Deploy the verified source to
+  `~/.config/sparkie/personal-website` on Sparkie and rebuild using the
+  [deployment ADR](docs/adr/0001-independent-sparkie-deployment.md). Pushes to
+  `main` also update the rollback Pages project `saattrupdan-com` through Git
+  integration. Preserve `public/_redirects` and `public/_headers` for Pages.
 - **Feeds**: The Vite build writes `dist/sitemap.xml` and `dist/atom.xml` from
   `src/build/feeds.ts`. `public/atom.xml` is a tracked local-dev copy.
 - **Analytics**: self-hosted Umami in `index.html`, restricted to the two production
@@ -69,7 +71,7 @@ worktrees. Commit and push completed changes to `origin/main`.
 ### Dev/prod parity
 
 Every change must work the same way in both **local dev** (`npm run dev`,
-served by Vite) and **production** (deployed to Cloudflare Pages). The two environments
+served by Vite) and **production** (Sparkie and the Cloudflare Pages rollback). The environments
 are independent: Vite's dev server does **not** read `public/_redirects` or
 `public/_headers`, so
 anything configured there — redirects, rewrites, headers, trailing-slash
